@@ -1,0 +1,298 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>감성커피 주문</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: one phone-width column, menu board above, a sticky cart bar below, order ticket view on the second tab */
+:root{
+  --bg:#F3F5F0; --surface:#FFFFFF; --ink:#1D2420; --muted:#66706A; --line:#DDE3DB;
+  --accent:#2F6B4F; --accent-ink:#FFFFFF; --soft:#E3EEE6; --peach:#E9875F; --danger:#B4432F;
+  --display:"Jua","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141916; --surface:#1D2420; --ink:#E9EEE9; --muted:#9AA59E; --line:#2E3832;
+  --accent:#7CC39C; --accent-ink:#0F1A13; --soft:#23332A; --peach:#F0A07E; --danger:#F08A75; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141916; --surface:#1D2420; --ink:#E9EEE9; --muted:#9AA59E; --line:#2E3832;
+  --accent:#7CC39C; --accent-ink:#0F1A13; --soft:#23332A; --peach:#F0A07E; --danger:#F08A75; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 140px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px 8px;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:400;font-size:28px;margin:0;letter-spacing:-.01em}
+.who{font-size:13px;color:var(--muted);text-align:right}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:9px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
+.tabs .count{font-family:var(--body);background:var(--accent);color:var(--accent-ink);border-radius:99px;font-size:11px;padding:1px 7px;margin-left:4px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.notice{font-size:13px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
+section.cat{margin-top:22px}
+.cat h2{font-family:var(--display);font-weight:400;font-size:19px;margin:0}
+.cat .sub{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.menu{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.menu li+li{border-top:1px solid var(--line)}
+.menu button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:13px 14px;cursor:pointer}
+.menu button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.menu .nm{min-width:0}
+.menu .tag{font-size:11px;color:var(--muted);display:block}
+.price{font-variant-numeric:tabular-nums;font-weight:500}
+.plus{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:700}
+.inCart{background:var(--accent);color:var(--accent-ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-top:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.cartlist{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+.ci{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;font-size:14px}
+.ci .opt{font-size:12px;color:var(--muted)}
+.x{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:2px 6px}
+.row{display:flex;gap:8px;align-items:center}
+.btn{border:0;border-radius:12px;font:inherit;font-weight:700;padding:13px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);flex:1}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.total{font-variant-numeric:tabular-nums;font-weight:700}
+.status{font-size:12px;color:var(--muted)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.4);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px;max-height:88vh;overflow:auto}
+.sheet h3{font-family:var(--display);font-weight:400;font-size:22px;margin:0}
+.lbl{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:8px 14px;border-radius:10px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:700}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;cursor:pointer}
+.step b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.optrow{display:flex;justify-content:space-between;align-items:center}
+/* ticket view */
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.ticket h2{font-family:var(--display);font-weight:400;font-size:20px;margin:0 0 4px}
+.sumgrid{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-variant-numeric:tabular-nums}
+.sumgrid .q{font-weight:700}
+.big{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.big .total{font-size:22px;font-family:var(--display);font-weight:400}
+.person{border-top:1px solid var(--line);padding-block:10px}
+.person:first-of-type{border-top:0}
+.person .hd{display:flex;justify-content:space-between;font-weight:700}
+.person ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--ink)}
+.me-tag{font-size:11px;background:var(--peach);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:500}
+.empty{color:var(--muted);text-align:center;padding:28px 8px}
+.sample{font-size:11px;color:var(--peach);font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;z-index:30}
+pre.copy{white-space:pre-wrap;font-family:var(--body);font-size:13px;background:var(--soft);padding:10px;border-radius:10px;user-select:all;margin:8px 0 0}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><h1>감성커피</h1><div class="who" id="who">이 폰에 저장돼요</div></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-menu" aria-selected="true">메뉴 담기</button>
+      <button role="tab" id="tab-all" aria-selected="false">주문서<span class="count" id="cnt" hidden></span></button>
+    </div>
+    <div id="menuTools" style="display:flex;flex-direction:column;gap:8px">
+      <input id="q" type="search" placeholder="메뉴 검색 (예: 라떼, 에이드)" autocomplete="off">
+      <div class="chips" id="chips"></div>
+    </div>
+  </header>
+
+  <main id="viewMenu"></main>
+  <main id="viewAll" hidden></main>
+</div>
+
+<div class="bar" id="bar"><div class="in">
+  <div class="cartlist" id="cartlist"></div>
+  <div class="row">
+    <div style="flex:1;min-width:0"><div class="total" id="cartTotal">0원</div><div class="status" id="hint">메뉴를 눌러 담아 주세요</div></div>
+    <button class="btn primary" id="goBtn" style="flex:none" disabled>주문서 보기</button>
+  </div>
+</div></div>
+
+<div id="sheetHost"></div>
+<div id="toastHost"></div>
+
+<script>
+
+const SHOT = 500;
+// t: "both" | "ice" ; v: variant choices ; p: fixed price or {HOT,ICE}
+const MENU = [
+ {c:"맛있는 음료", s:"Ice·Hot 동일가", i:[
+  {n:"웨딩피치 아이스티",p:3000,t:"ice"},{n:"찐하다 녹차라떼",p:3600},{n:"17곡미숫가루",p:3600}]},
+ {c:"여기에만 있는 쉐이크", i:[
+  {n:"초록매실 슬러시",p:3900,t:"ice"},{n:"쿠앤크 프라페",p:6000,t:"ice",v:["쿠앤크","초코쿠앤크"]}]},
+ {c:"어디에도 없는 프라푸치노", i:[
+  {n:"듬뿍딸기밀크쉐킷",p:5000,t:"ice"},{n:"감귤에 설렘 슬러시",p:4500,t:"ice"},{n:"찐하다녹차프라페",p:6000,t:"ice"},
+  {n:"다크초코칩",p:5000,t:"ice"},{n:"요거트스무디",p:5000,t:"ice",v:["플레인","딸기","망고"]},{n:"레몬 유자몽 스무디",p:4900,t:"ice"},
+  {n:"민초덕후칩",p:5000,t:"ice"},{n:"감성커피쉐이크",p:5000,t:"ice"}]},
+ {c:"에이드 & 라떼 & 티", i:[
+  {n:"색다른 에이드",p:4000,t:"ice",v:["유자","레몬","자몽","청포도"]},{n:"딸기꿀꺽라떼",p:4000},{n:"감귤에 퐁당티",p:3500},
+  {n:"대만리얼밀크티",p:5000},{n:"대만타이거",p:5000,v:["타이거라떼","타이거밀크티"]}]},
+ {c:"HERSHEY'S", i:[{n:"리얼 허쉬",p:6000,v:["모카라떼","초코라떼"]}]},
+ {c:"진짜 생활과일쥬스", i:[
+  {n:"생(生)우유딸기",p:4100,t:"ice"},{n:"딸기블루베리주스",p:4000,t:"ice"},{n:"망고몽땅주스",p:4000,t:"ice"}]},
+ {c:"열을 가하지 않아 더욱 순수한", i:[
+  {n:"콜드브루 커피",p:3500},{n:"콜드브루 라떼",p:4300},{n:"황금고구마라떼",p:3900}]},
+ {c:"찬바람 불 때 심장을 따뜻하게", i:[
+  {n:"티",p:3500,v:["루이보스초콜릿","얼그레이홍차"],label:"루이보스초콜릿 / 얼그레이홍차"},{n:"허브티",p:3500,v:["캐모마일","페퍼민트"],label:"캐모마일 / 페퍼민트"},
+  {n:"꽃처럼 이뻐지는 레몬자몽 TEA",p:4200},{n:"샛노란 유자차",p:3900},{n:"얼그레이 레몬티",p:3900},{n:"식후민트라떙",p:4200},{n:"감성라떼",p:4000}]},
+ {c:"우리에게 익숙한 커피", i:[
+  {n:"아메리카노",p:{HOT:1900,ICE:2000}},{n:"믹스킹다방커피",p:2600},{n:"생우유카페라떼",p:3500},
+  {n:"시그니처 라떼",p:4100,v:["바닐라솔티드라떼","헤이즐넛라떼"],label:"바닐라솔티드 / 헤이즐넛라떼"},
+  {n:"디카페인 아메리카노",p:3200},{n:"디카페인카페라떼",p:3900},{n:"디카페인돌체라떼",p:4900},{n:"네스퀵카페모카",p:3800},
+  {n:"시나몬 카푸치노",p:3800},{n:"카라멜마끼아또",p:4100},{n:"더블돌체라떼",p:4700},{n:"달구나커피",p:4500},
+  {n:"달구나",p:4000,v:["달구나라떼","달구나밀크티"],label:"달구나라떼 / 달구나밀크티"}]},
+];
+MENU.forEach((c,ci)=>c.i.forEach((m,mi)=>{m.id=ci+"-"+mi;m.cat=c.c;if(!m.t)m.t="both"}));
+const BY = Object.fromEntries(MENU.flatMap(c=>c.i).map(m=>[m.id,m]));
+
+
+const won = n => n.toLocaleString("ko-KR")+"원";
+const esc = s => String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const $ = id => document.getElementById(id);
+const basePrice = (m,temp) => typeof m.p==="number" ? m.p : (m.p[temp]||m.p.ICE);
+const minPrice = m => typeof m.p==="number" ? m.p : Math.min(...Object.values(m.p));
+const itemName = it => { const m=BY[it.id]; if(!m) return it.variant||it.name; if(!it.variant) return m.label||m.n; return m.label ? it.variant : `${m.n}(${it.variant})`; };
+const lineLabel = it => `(${it.temp}) ${itemName(it)}${it.shots?` +샷/시럽${it.shots}`:""}`;
+const unitOf = it => it.base + it.shots*SHOT;
+const sumItems = items => items.reduce((s,it)=>s+unitOf(it)*it.qty,0);
+const cupsOf = items => items.reduce((s,it)=>s+it.qty,0);
+
+let cart=[], recent=[], filter="전체", query="";
+try{ const d=JSON.parse(localStorage.getItem("gs-solo")||"null"); if(d){ cart=d.cart||[]; recent=d.recent||[]; } }catch(e){}
+const persist=()=>{ try{ localStorage.setItem("gs-solo",JSON.stringify({cart,recent})); }catch(e){} };
+
+/* ---------- menu ---------- */
+function renderChips(){
+  const cats=["전체",...MENU.map(c=>c.c)];
+  $("chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+}
+function renderMenu(){
+  const q=query.trim(), inCart=new Set(cart.map(x=>x.id));
+  const html=MENU.filter(c=>filter==="전체"||c.c===filter).map(c=>{
+    const items=c.i.filter(m=>!q||(m.label||m.n).includes(q)||(m.v||[]).some(v=>v.includes(q))||c.c.includes(q));
+    if(!items.length) return "";
+    return `<section class="cat"><h2>${esc(c.c)}</h2><div class="sub">${esc(c.s||"")}</div>
+      <ul class="menu">${items.map(m=>{const tags=[m.v&&!m.label?m.v.join(" · "):"",m.t==="ice"?"ICE only":"",typeof m.p!=="number"?"HOT 1,900 · ICE 2,000":""].filter(Boolean).join(" · ");
+        return `<li><button data-id="${m.id}"><span class="nm">${esc(m.label||m.n)}<span class="tag">${esc(tags)}</span></span>
+        <span class="price">${typeof m.p==="number"?won(m.p):won(minPrice(m))+"~"}</span>
+        <span class="plus ${inCart.has(m.id)?"inCart":""}" aria-hidden="true">${inCart.has(m.id)?"✓":"+"}</span></button></li>`}).join("")}</ul></section>`;
+  }).join("");
+  $("viewMenu").innerHTML=html||`<div class="empty">'${esc(q)}'에 맞는 메뉴가 없어요.</div>`;
+}
+
+/* ---------- option sheet ---------- */
+function openSheet(m,editIndex){
+  const prev=editIndex!=null?cart[editIndex]:null;
+  const st={variant:prev?.variant??(m.v?m.v[0]:null),temp:prev?.temp??"ICE",shots:prev?.shots??0,qty:prev?.qty??1,who:prev?.who??(recent[0]||"")};
+  const host=$("sheetHost");
+  const draw=()=>{
+    const unit=basePrice(m,st.temp)+st.shots*SHOT;
+    host.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+      <div><h3 id="sh-t">${esc(m.label||m.n)}</h3><div class="status">${esc(m.cat)}</div></div>
+      ${m.v?`<div><div class="lbl">맛 선택</div><div class="seg" data-k="variant">${m.v.map(v=>`<button aria-pressed="${st.variant===v}" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div></div>`:""}
+      <div><div class="lbl">온도</div><div class="seg" data-k="temp">${(m.t==="ice"?["ICE"]:["ICE","HOT"]).map(t=>`<button aria-pressed="${st.temp===t}" data-v="${t}">${t}${typeof m.p!=="number"?" "+won(m.p[t]):""}</button>`).join("")}</div></div>
+      <div class="optrow"><div><div class="lbl" style="margin:0">시럽/샷 추가</div><div class="status">개당 +500원</div></div>
+        <div class="step"><button data-s="shots" data-d="-1" aria-label="추가 옵션 빼기">−</button><b>${st.shots}</b><button data-s="shots" data-d="1" aria-label="추가 옵션 더하기">+</button></div></div>
+      <div class="optrow"><div class="lbl" style="margin:0">수량</div>
+        <div class="step"><button data-s="qty" data-d="-1" aria-label="수량 빼기">−</button><b>${st.qty}</b><button data-s="qty" data-d="1" aria-label="수량 더하기">+</button></div></div>
+      <div><label class="lbl" for="sh-who" style="display:block">누구 거예요? (선택)</label>
+        <input id="sh-who" value="${esc(st.who)}" placeholder="예: 팀장님, 나" autocomplete="off">
+        ${recent.length?`<div class="seg" data-k="who" style="margin-top:6px">${recent.map(n=>`<button aria-pressed="${st.who===n}" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>`:""}</div>
+      <div class="row"><button class="btn ghost" id="sh-cancel">닫기</button><button class="btn primary" id="sh-ok">${editIndex!=null?"수정":"담기"} · ${won(unit*st.qty)}</button></div>
+    </div></div>`;
+    $("sh-who").oninput=e=>{st.who=e.target.value};
+  };
+  draw();
+  host.onclick=e=>{
+    const b=e.target.closest("button");
+    if(e.target.id==="scrim"||b?.id==="sh-cancel"){host.innerHTML="";host.onclick=null;return}
+    if(!b)return;
+    const seg=b.closest(".seg"); if(seg){st[seg.dataset.k]=b.dataset.v;draw();return}
+    if(b.dataset.s){const k=b.dataset.s,min=k==="qty"?1:0;st[k]=Math.max(min,Math.min(20,st[k]+Number(b.dataset.d)));draw();return}
+    if(b.id==="sh-ok"){
+      const who=st.who.trim();
+      const it={id:m.id,name:m.n,variant:st.variant,temp:st.temp,shots:st.shots,qty:st.qty,base:basePrice(m,st.temp),who};
+      if(editIndex!=null) cart[editIndex]=it; else{
+        const same=cart.findIndex(x=>x.id===it.id&&x.variant===it.variant&&x.temp===it.temp&&x.shots===it.shots&&x.who===it.who);
+        if(same>=0) cart[same].qty+=it.qty; else cart.push(it);
+      }
+      if(who){recent=[who,...recent.filter(n=>n!==who)].slice(0,8)}
+      host.innerHTML="";host.onclick=null; changed(); toast(editIndex!=null?"수정했어요":"담았어요");
+    }
+  };
+}
+
+/* ---------- cart bar ---------- */
+function changed(){ persist(); renderCart(); renderMenu(); if(!$("viewAll").hidden) renderAll(); }
+function renderCart(){
+  $("cartlist").innerHTML=cart.map((it,i)=>`<div class="ci"><span>${esc(lineLabel(it))} <span class="opt">×${it.qty}${it.who?" · "+esc(it.who):""}</span></span><span class="price">${won(unitOf(it)*it.qty)}</span><button class="x" data-del="${i}" aria-label="${esc(itemName(it))} 빼기">×</button></div>`).join("");
+  $("cartTotal").textContent=cart.length?`${cupsOf(cart)}잔 · ${won(sumItems(cart))}`:"0원";
+  $("hint").textContent=cart.length?"항목을 누르면 옵션을 바꿀 수 있어요":"메뉴를 눌러 담아 주세요";
+  $("goBtn").disabled=!cart.length;
+  $("cnt").hidden=!cart.length; $("cnt").textContent=cupsOf(cart);
+}
+
+/* ---------- order sheet ---------- */
+function buildText(){
+  const agg=new Map(); cart.forEach(it=>{const k=lineLabel(it);agg.set(k,(agg.get(k)||0)+it.qty)});
+  const lines=[...agg.entries()].sort((a,b)=>b[1]-a[1]);
+  return {lines,text:`[감성커피 주문] 총 ${cupsOf(cart)}잔 / ${won(sumItems(cart))}\n`+lines.map(([k,q])=>`- ${k} ×${q}`).join("\n")};
+}
+function renderAll(){
+  if(!cart.length){$("viewAll").innerHTML=`<div class="ticket"><div class="empty">아직 담은 음료가 없어요.<br>메뉴 담기 탭에서 음료를 골라 주세요.</div></div>`;return}
+  const {lines,text}=buildText();
+  const people=new Map(); cart.forEach(it=>{const k=it.who||"이름 없음";if(!people.has(k))people.set(k,[]);people.get(k).push(it)});
+  $("viewAll").innerHTML=`
+   <div class="ticket"><h2>카운터에 이렇게 주문하세요</h2><div class="status" style="margin-bottom:10px">같은 메뉴는 합쳐서 보여줘요</div>
+     <div class="sumgrid">${lines.map(([k,q])=>`<span>${esc(k)}</span><span class="q">×${q}</span>`).join("")}</div>
+     <div class="big"><span>총 ${cupsOf(cart)}잔</span><span class="total">${won(sumItems(cart))}</span></div>
+     <div class="row" style="margin-top:12px"><button class="btn ghost" id="copyBtn" style="flex:1">주문 내용 복사</button></div>
+     <pre class="copy" id="copyText" hidden>${esc(text)}</pre></div>
+   ${people.size>1||!people.has("이름 없음")?`<div class="ticket"><h2>사람별 정산</h2>
+     ${[...people.entries()].map(([n,items])=>`<div class="person"><div class="hd"><span>${esc(n)}</span><span class="price">${won(sumItems(items))}</span></div>
+       <ul>${items.map(it=>`<li>${esc(lineLabel(it))} ×${it.qty}</li>`).join("")}</ul></div>`).join("")}</div>`:""}
+   <div class="ticket"><h2>새 주문 시작</h2><div class="status">주문을 마쳤으면 담은 목록을 비워 주세요.</div>
+     <div id="clearBox" class="row" style="margin-top:10px"><button class="btn danger" id="clearAsk">담은 목록 비우기</button></div></div>`;
+}
+
+/* ---------- events ---------- */
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.c;renderChips();renderMenu();window.scrollTo({top:0})};
+$("q").oninput=e=>{query=e.target.value;renderMenu()};
+$("viewMenu").onclick=e=>{const b=e.target.closest("button[data-id]");if(b)openSheet(BY[b.dataset.id])};
+$("cartlist").onclick=e=>{
+  const d=e.target.closest("[data-del]"); if(d){cart.splice(Number(d.dataset.del),1);changed();return}
+  const row=e.target.closest(".ci"); if(row){const i=[...row.parentNode.children].indexOf(row);openSheet(BY[cart[i].id],i)}
+};
+function setTab(t){
+  $("tab-menu").setAttribute("aria-selected",t==="menu"); $("tab-all").setAttribute("aria-selected",t==="all");
+  $("viewMenu").hidden=t!=="menu"; $("menuTools").style.display=t==="menu"?"flex":"none"; $("viewAll").hidden=t!=="all";
+  $("goBtn").hidden=t==="all";
+  if(t==="all")renderAll(); window.scrollTo({top:0});
+}
+$("tab-menu").onclick=()=>setTab("menu"); $("tab-all").onclick=()=>setTab("all"); $("goBtn").onclick=()=>setTab("all");
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;$("toastHost").replaceChildren(t);setTimeout(()=>t.remove(),1600)}
+async function copy(text,pre){
+  try{await navigator.clipboard.writeText(text);toast("복사했어요")}
+  catch(e){pre.hidden=false;const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("길게 눌러 복사해 주세요")}
+}
+$("viewAll").onclick=e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.id==="copyBtn") copy($("copyText").textContent,$("copyText"));
+  if(b.id==="clearAsk") $("clearBox").innerHTML=`<span class="status" style="flex:1">담은 음료를 모두 지울까요?</span><button class="btn ghost" id="clearNo">아니요</button><button class="btn danger" id="clearYes">지우기</button>`;
+  if(b.id==="clearNo") renderAll();
+  if(b.id==="clearYes"){cart=[];changed();toast("목록을 비웠어요");setTab("menu")}
+};
+renderChips(); renderMenu(); renderCart();
+</script>
+
+</body></html>
